@@ -199,7 +199,7 @@ async function handlePost(req: Request): Promise<Response> {
   });
 }
 
-// Shared request handler used both locally and on Deno Deploy
+// Single handler used by Deno Deploy
 async function handler(req: Request): Promise<Response> {
   const url = new URL(req.url);
 
@@ -219,7 +219,6 @@ async function handler(req: Request): Promise<Response> {
     return handlePost(req);
   }
 
-  // Simple CORS preflight (useful if you later call /yip from another origin)
   if (req.method === "OPTIONS") {
     return new Response(null, {
       headers: {
@@ -233,10 +232,7 @@ async function handler(req: Request): Promise<Response> {
   return new Response("Not found", { status: 404 });
 }
 
-// ✅ Export for Deno Deploy (edge-style)
-export default { fetch: handler };
-
-// ✅ Local dev: only start a server when run with `deno run main.ts`
-if (import.meta.main) {
-  Deno.serve(handler);
-}
+// 👉 Export ONLY a fetch handler. No `serve`, no ports.
+export default {
+  fetch: handler,
+};
