@@ -199,8 +199,8 @@ async function handlePost(req: Request): Promise<Response> {
   });
 }
 
-// Use Deno.serve so it works on Deno Deploy (and locally)
-Deno.serve((req: Request): Response | Promise<Response> => {
+// Shared request handler used both locally and on Deno Deploy
+async function handler(req: Request): Promise<Response> {
   const url = new URL(req.url);
 
   if (req.method === "GET" && url.pathname === "/") {
@@ -231,5 +231,12 @@ Deno.serve((req: Request): Response | Promise<Response> => {
   }
 
   return new Response("Not found", { status: 404 });
-});
+}
 
+// ✅ Export for Deno Deploy (edge-style)
+export default { fetch: handler };
+
+// ✅ Local dev: only start a server when run with `deno run main.ts`
+if (import.meta.main) {
+  Deno.serve(handler);
+}
