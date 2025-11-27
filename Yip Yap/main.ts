@@ -1,5 +1,4 @@
 // main.ts
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
 type Message = {
   id: number;
@@ -200,7 +199,8 @@ async function handlePost(req: Request): Promise<Response> {
   });
 }
 
-serve((req) => {
+// Use Deno.serve so it works on Deno Deploy (and locally)
+Deno.serve((req: Request): Response | Promise<Response> => {
   const url = new URL(req.url);
 
   if (req.method === "GET" && url.pathname === "/") {
@@ -232,3 +232,4 @@ serve((req) => {
 
   return new Response("Not found", { status: 404 });
 });
+
